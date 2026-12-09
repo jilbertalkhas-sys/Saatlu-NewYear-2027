@@ -9,33 +9,29 @@ main{max-width:640px;margin:auto}h1{font-size:23px;color:#e7c56e;text-align:cent
 .panel{background:#fff;color:#17233b;border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 8px 26px #0003} 
 h2{font-size:19px;margin:0 0 10px}.muted{color:#667085;font-size:13px;line-height:1.9} 
 button{border:0;border-radius:10px;padding:13px 15px;font-size:15px;font-weight:bold;background:#d7b45b;color:#17233b;margin:4px;cursor:pointer} 
-button.secondary{background:#e8edf5}input{width:100%;padding:13px;border:1px solid #ccd3df;border-radius:10px;font-size:15px;margin:8px 0} 
+button.secondary{background:#e8edf5}button:disabled{opacity:.55} 
 video{width:100%;max-height:390px;background:#111;border-radius:12px;margin-top:10px} 
 .status{background:#f2f5fa;border-radius:10px;padding:10px;margin-top:10px;color:#25344e;line-height:1.8} 
 .result{padding:14px;border-radius:12px;background:#f3f5f8;margin-top:12px;line-height:2} 
-.ok{border:2px solid #16834a}.bad{border:2px solid #c23b3b}.warn{border:2px solid #d29a20} 
+.ok{border:2px solid #16834a}.bad{border:2px solid #c23b3b} 
 .big{font-size:19px;font-weight:bold}.actions{display:flex;flex-wrap:wrap;gap:6px} 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid div{background:#f3f5f8;padding:10px;border-radius:9px} 
 .grid small{display:block;color:#697586}.grid b{display:block;overflow-wrap:anywhere} 
-</style></head> 
+</style> 
+</head> 
 <body><main> 
 <h1>🎉 کنترل ورود جشن سال نو ساعتلو ۲۰۲۷</h1> 
-<p style="text-align:center">ویژه مسئول پذیرش • اسکن QR و ثبت ورود مهمان‌ها</p> 
+<p style="text-align:center">ویژه مسئول پذیرش • اسکن خودکار QR</p> 
  
 <section class="panel"> 
-<h2>۱) اسکن بلیت با دوربین</h2> 
-<p class="muted">بلیت را روی گوشی مهمان یا یک صفحه دیگر باز کنید. دوربین پشت گوشی را روبه‌روی QR بگیرید؛ تمام مربع QR باید داخل تصویر باشد.</p> 
-<div class="actions"><button id="start">شروع اسکن</button><button class="secondary" id="stop">توقف دوربین</button></div> 
+<h2>اسکن بلیت با دوربین</h2> 
+<p class="muted">دوربین پشت گوشی را روبه‌روی QR بگیرید. موتور مستقل ZXing QR را پیوسته می‌خواند؛ پس از شناسایی، اطلاعات بلیت خودکار نمایش داده می‌شود.</p> 
+<div class="actions"> 
+<button id="start">شروع اسکن</button> 
+<button class="secondary" id="stop" disabled>توقف دوربین</button> 
+</div> 
 <video id="video" playsinline muted hidden></video> 
-<div class="status" id="scanStatus" aria-live="polite">برای شروع، دکمه «شروع اسکن» را بزنید.</div> 
-</section> 
- 
-<section class="panel"> 
-<h2>۲) اگر اسکن دوربین کار نکرد</h2> 
-<p class="muted">می‌توانید از QR بلیت عکس بگیرید و تصویر را اینجا انتخاب کنید. یا اگر برنامه QRخوان متن کامل را نشان داد، آن متن JSON را وارد کنید.</p> 
-<label>انتخاب تصویر QR</label><input id="qrImage" type="file" accept="image/*"> 
-<label>یا متن کامل خوانده‌شده از QR</label><textarea id="rawText" rows="4" style="width:100%;padding:12px;border:1px solid #ccd3df;border-radius:10px;font:14px monospace" placeholder='{"event":"Saatlu2027","code":"ST27-...","buyer":"...","count":2,"tables":"۲","seats":"۴-۵"}'></textarea> 
-<button id="readText">خواندن اطلاعات بلیت</button> 
+<div class="status" id="status" aria-live="polite">برای شروع، دکمه «شروع اسکن» را بزنید.</div> 
 </section> 
  
 <section class="panel"> 
@@ -44,78 +40,74 @@ video{width:100%;max-height:390px;background:#111;border-radius:12px;margin-top:
 </section> 
  
 <section class="panel"> 
+<h2>ورود دستی / پشتیبان</h2> 
+<p class="muted">اگر اسکن دوربین ممکن نبود، متن کامل JSON را از برنامه QRخوان کپی و اینجا وارد کنید.</p> 
+<textarea id="raw" rows="4" style="width:100%;padding:12px;border:1px solid #ccd3df;border-radius:10px;font:14px monospace" placeholder='{"event":"Saatlu2027","code":"ST27-...","buyer":"...","count":2,"tables":"۲","seats":"۴-۵"}'></textarea> 
+<button id="read">خواندن اطلاعات بلیت</button> 
+</section> 
+ 
+<section class="panel"> 
 <h2>آمار ورودهای ثبت‌شده</h2> 
 <div class="big" id="stats">۰ بلیت ثبت ورود شده</div> 
-<p class="muted">ثبت ورود فقط روی همین گوشی و همین مرورگر ذخیره می‌شود. از یک گوشی ثابت استفاده کنید و پس از مراسم، خروجی پشتیبان بگیرید.</p> 
+<p class="muted">ثبت ورود فقط روی همین گوشی و همین مرورگر ذخیره می‌شود. از یک گوشی ثابت استفاده کنید.</p> 
 <button class="secondary" id="export">دریافت پشتیبان CSV</button> 
 </section> 
 </main> 
+ 
+<!-- ZXing browser bundle: independent of Chrome BarcodeDetector. Internet is required to load this script. --> 
+<script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/index.min.js"></script> 
 <script> 
 const $=id=>document.getElementById(id); 
-const STORE='saatlu2027_checkin_records_v2'; 
-let stream=null, timer=null, detector=null, busy=false, frameCount=0, currentTicket=null; 
- 
+const STORE='saatlu2027_checkin_zxing_v1'; 
+let reader=null, controls=null, currentTicket=null, busy=false; 
 function used(){try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){return {}}} 
-function saveUsed(v){localStorage.setItem(STORE,JSON.stringify(v));updateStats()} 
-function updateStats(){$('stats').textContent=Object.keys(used()).length+' بلیت ثبت ورود شده'} 
-function setStatus(s){$('scanStatus').textContent=s} 
-function stopCamera(){ 
- if(timer){clearInterval(timer);timer=null} 
- if(stream){stream.getTracks().forEach(t=>t.stop());stream=null} 
+function saveUsed(v){localStorage.setItem(STORE,JSON.stringify(v));stats()} 
+function stats(){$('stats').textContent=Object.keys(used()).length+' بلیت ثبت ورود شده'} 
+function status(s){$('status').textContent=s} 
+function stop(){ 
+ try{if(controls&&controls.stop)controls.stop()}catch(e){} 
+ controls=null; 
+ if(reader){try{reader.reset()}catch(e){}} 
  const v=$('video');try{v.pause()}catch(e){}v.srcObject=null;v.hidden=true; 
+ $('start').disabled=false;$('stop').disabled=true; 
 } 
-function normalizeTicket(t){ 
- if(!t||typeof t!=='object')throw Error('محتوای QR معتبر نیست'); 
- if(t.event!=='Saatlu2027')throw Error('این QR مربوط به جشن ساعتلو نیست'); 
- if(!/^ST27-[A-Z0-9-]+$/i.test(String(t.code||'')))throw Error('کد بلیت معتبر نیست'); 
- return {event:t.event,code:String(t.code).toUpperCase(),buyer:String(t.buyer||'نام ثبت نشده'),count:String(t.count??'—'),tables:String(t.tables??'—'),seats:String(t.seats??'—')}; 
+function fail(msg){const b=$('result');b.hidden=false;b.className='result bad';b.textContent=msg} 
+function normalize(t){ 
+ if(!t||typeof t!=='object')throw Error('محتوای QR معتبر نیست.'); 
+ if(t.event!=='Saatlu2027')throw Error('این QR مربوط به جشن ساعتلو نیست.'); 
+ if(!/^ST27-[A-Z0-9-]+$/i.test(String(t.code||'')))throw Error('کد بلیت معتبر نیست.'); 
+ return {code:String(t.code).toUpperCase(),buyer:String(t.buyer||'ثبت نشده'),count:String(t.count??'—'),tables:String(t.tables??'—'),seats:String(t.seats??'—')}; 
 } 
-function parseRaw(raw){ 
- let t;try{t=JSON.parse(raw)}catch(e){showError('متن QR قابل تبدیل به اطلاعات بلیت نیست. متن کامل JSON را وارد کنید.');return} 
- try{showTicket(normalizeTicket(t))}catch(e){showError(e.message)} 
+function parse(raw){ 
+ let t;try{t=JSON.parse(raw)}catch(e){fail('QR خوانده شد، اما متن آن JSON معتبر نیست.');return} 
+ try{show(normalize(t))}catch(e){fail(e.message)} 
 } 
-function showError(msg){const b=$('result');b.hidden=false;b.className='result bad';b.textContent=msg} 
-function showTicket(t){ 
- currentTicket=t;const old=used()[t.code];const b=$('result');b.hidden=false;b.className='result '+(old?'bad':'ok');b.replaceChildren(); 
+function show(t){ 
+ currentTicket=t;const old=used()[t.code],box=$('result');box.hidden=false;box.className='result '+(old?'bad':'ok');box.replaceChildren(); 
  const h=document.createElement('div');h.className='big';h.textContent=old?'⛔ این بلیت قبلاً ثبت ورود شده':'✅ بلیت شناسایی شد'; 
- const grid=document.createElement('div');grid.className='grid'; 
- [['نام خریدار',t.buyer],['تعداد مهمان',t.count+' نفر'],['میز',t.tables],['صندلی‌ها',t.seats],['کد بلیت',t.code]].forEach(([k,v])=>{const d=document.createElement('div'),s=document.createElement('small'),strong=document.createElement('b');s.textContent=k;strong.textContent=v;d.append(s,strong);grid.append(d)}); 
- b.append(h,grid); 
- if(old){const p=document.createElement('p');p.textContent='زمان ثبت قبلی: '+old;b.append(p)} 
- else{const btn=document.createElement('button');btn.textContent='تأیید ورود و ثبت استفاده';btn.onclick=()=>{const x=used();if(x[t.code]){showTicket(t);return}x[t.code]=new Date().toLocaleString('fa-IR');saveUsed(x);showTicket(t)};b.append(btn)} 
-} 
-async function tryDetect(source){ 
- try{const hits=await detector.detect(source);if(hits&&hits.length&&hits[0].rawValue)return hits[0].rawValue}catch(e){} 
- return null; 
+ const g=document.createElement('div');g.className='grid'; 
+ [['نام خریدار',t.buyer],['تعداد مهمان',t.count+' نفر'],['میز',t.tables],['صندلی‌ها',t.seats],['کد بلیت',t.code]].forEach(([k,v])=>{let d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');s.textContent=k;b.textContent=v;d.append(s,b);g.append(d)}); 
+ box.append(h,g); 
+ if(old){let p=document.createElement('p');p.textContent='زمان ثبت قبلی: '+old;box.append(p)} 
+ else{let b=document.createElement('button');b.textContent='تأیید ورود و ثبت استفاده';b.onclick=()=>{let x=used();if(x[t.code]){show(t);return}x[t.code]=new Date().toLocaleString('fa-IR');saveUsed(x);show(t)};box.append(b)} 
 } 
 $('start').onclick=async()=>{ 
- if(!navigator.mediaDevices?.getUserMedia){setStatus('این مرورگر دسترسی دوربین را پشتیبانی نمی‌کند. از انتخاب تصویر QR استفاده کنید.');return} 
- if(!('BarcodeDetector' in window)){setStatus('قابلیت اسکن داخلی در این نسخه Chrome فعال نیست. از انتخاب تصویر QR یا واردکردن متن کامل استفاده کنید.');return} 
+ if(!window.ZXingBrowser){status('موتور اسکن بارگذاری نشد. اینترنت/VPN را بررسی کنید و صفحه را دوباره بارگذاری کنید.');return} 
  try{ 
-  detector=new BarcodeDetector({formats:['qr_code']}); 
-  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}}); 
-  const v=$('video');v.srcObject=stream;v.hidden=false;await v.play();frameCount=0; 
-  setStatus('دوربین روشن است. QR را کامل داخل تصویر بگیرید و گوشی را ثابت نگه دارید.'); 
-  timer=setInterval(async()=>{ 
-   if(busy||!stream||v.readyState<2)return;busy=true; 
-   try{let raw=await tryDetect(v);frameCount++;if(raw){stopCamera();setStatus('QR خوانده شد؛ مشخصات بلیت نمایش داده شد.');parseRaw(raw)} 
-   else if(frameCount%10===0)setStatus('هنوز QR پیدا نشده؛ نور را بیشتر کنید، QR را نزدیک‌تر بگیرید یا از بخش انتخاب تصویر استفاده کنید.')} 
-   finally{busy=false} 
-  },450); 
- }catch(e){stopCamera();setStatus('خطای دوربین: '+(e.message||'اجازه دسترسی داده نشد')+' — مجوز Camera را بررسی کنید.')} 
+  $('start').disabled=true;$('stop').disabled=false;status('در حال آماده‌سازی دوربین…'); 
+  reader=new ZXingBrowser.BrowserMultiFormatReader(); 
+  controls=await reader.decodeFromVideoDevice(undefined,$('video'),(result,err)=>{ 
+   if(result&&!busy){busy=true;const raw=result.getText();stop();status('QR شناسایی شد؛ اطلاعات بلیت نمایش داده شد.');parse(raw);busy=false} 
+  }); 
+  $('video').hidden=false;status('دوربین روشن است؛ QR را کامل داخل کادر بگیرید.'); 
+ }catch(e){stop();status('خطا در شروع اسکن: '+(e.message||e)+' — مجوز دوربین و HTTPS را بررسی کنید.')} 
 }; 
-$('stop').onclick=()=>{stopCamera();setStatus('دوربین متوقف شد.')}; 
-$('readText').onclick=()=>parseRaw($('rawText').value.trim()); 
-$('qrImage').onchange=async e=>{ 
- const f=e.target.files?.[0];if(!f)return; 
- if(!('BarcodeDetector' in window)){setStatus('خواندن تصویر در این مرورگر پشتیبانی نمی‌شود. متن کامل را از برنامه QRخوان کپی کنید.');return} 
- try{const d=new BarcodeDetector({formats:['qr_code']});const bmp=await createImageBitmap(f);const hits=await d.detect(bmp);if(hits.length)parseRaw(hits[0].rawValue);else showError('QR در تصویر پیدا نشد. تصویر واضح‌تر و مستقیم از QR بگیرید.')} 
- catch(err){showError('خواندن تصویر ناموفق بود: '+(err.message||''))} 
-}; 
+$('stop').onclick=()=>{stop();status('دوربین متوقف شد.')}; 
+$('read').onclick=()=>parse($('raw').value.trim()); 
 $('export').onclick=()=>{ 
  const rows=[['Ticket code','Check-in time'],...Object.entries(used())]; 
  const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n'); 
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='saatlu-checkins.csv';a.click();URL.revokeObjectURL(a.href) 
 }; 
-updateStats(); 
+stats(); 
 </script></body></html> 
